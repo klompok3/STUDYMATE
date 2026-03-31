@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>STUDYMATE</title>
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+      background: #f4f4f4;
+    }
+    h2 {
+      margin-top: 30px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    button {
+      padding: 10px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+    li {
+      background: white;
+      padding: 10px;
+      margin-top: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Tugas & Catatan</h1>
+
+<!-- TO DO -->
+<h2>Tugas</h2>
+<input id="todoInput" placeholder="Tambah tugas...">
+<button onclick="addTodo()">Tambah</button>
+<ul id="todoList"></ul>
+
+<!-- DIARY -->
+<h2>Catatan Harian</h2>
+<textarea id="diaryInput" placeholder="Tulis hari kamu..."></textarea>
+<button onclick="saveDiary()">Simpan</button>
+<div id="diaryList"></div>
+
+<script>
+// TO DO
+let todos = JSON.parse(localStorage.getItem("todos")) || [];
+
+function renderTodos() {
+  let list = document.getElementById("todoList");
+  list.innerHTML = "";
+  todos.forEach((todo, index) => {
+    let li = document.createElement("li");
+    li.innerHTML = `
+      ${todo}
+      <button onclick="deleteTodo(${index})">Hapus</button>
+    `;
+    list.appendChild(li);
+  });
+}
+
+function addTodo() {
+  let input = document.getElementById("todoInput");
+  if(input.value.trim() === "") return;
+  todos.push(input.value);
+  localStorage.setItem("todos", JSON.stringify(todos));
+  input.value = "";
+  renderTodos();
+}
+
+function deleteTodo(index) {
+  todos.splice(index, 1);
+  localStorage.setItem("todos", JSON.stringify(todos));
+  renderTodos();
+}
+
+// DIARY
+let diaries = JSON.parse(localStorage.getItem("diaries")) || [];
+
+function renderDiary() {
+  let list = document.getElementById("diaryList");
+  list.innerHTML = "";
+  diaries.forEach((d, index) => {
+    let div = document.createElement("div");
+    div.innerHTML = `
+      <p><b>${d.date}</b></p>
+      <p>${d.text}</p>
+      <button onclick="EditDiary(${index})">Edit</button>
+      <button onclick="deleteDiary(${index})">Hapus</button>
+      <hr>
+    `;
+    list.appendChild(div);
+  });
+}
+function saveDiary() {
+  let input = document.getElementById("diaryInput");
+  if(input.value.trim() === "") return;
+
+  let newEntry = {
+    date: new Date().toLocaleString(),
+    text: input.value
+  };
+  diaries.push(newEntry);
+  localStorage.setItem("diaries", JSON.stringify(diaries));
+  input.value = "";
+  renderDiary();
+}
+function deleteDiary(index) {
+  diaries.splice(index, 1);
+  localStorage.setItem("diaries", JSON.stringify(diaries));
+  renderDiary();
+}
+function editDiary(index) {
+  let baru = prompt("Edit catatan:", diaries[index].text);
+  if(baru !== null && baru.trim() !== "") {
+    diaries[index].text = baru;
+    localStorage.setItem("diaries", JSON.stringify(diaries));
+    renderDiary();
+  }
+}
+// INIT
+renderTodos();
+renderDiary();
+</script>
+
+</body>
+</html>
